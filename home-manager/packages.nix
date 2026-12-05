@@ -3,8 +3,7 @@
   scrolly,
   siggy,
   cymbal,
-  rea,
-  jadx-headless-mcp,
+  hadolint,
   yaak-bin,
 }:
 with pkgs; [
@@ -100,13 +99,6 @@ with pkgs; [
   # Android / phone
   scrcpy
   android-tools
-
-  # Reverse engineering (REA + analysis engines)
-  rea
-  ghidra
-  jdk21
-  apktool
-  jadx-headless-mcp
 
   # GUI apps
   obsidian

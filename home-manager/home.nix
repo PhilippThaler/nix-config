@@ -7,8 +7,7 @@
   scrolly = pkgs.callPackage ../pkgs/scrolly {};
   siggy = pkgs.callPackage ../pkgs/siggy {};
   cymbal = pkgs.callPackage ../pkgs/cymbal {};
-  rea = pkgs.callPackage ../pkgs/rea-agents {};
-  jadx-headless-mcp = pkgs.callPackage ../pkgs/jadx-headless-mcp {};
+  hadolint = pkgs.callPackage ../pkgs/hadolint {};
   yaak-bin = pkgs.callPackage ../pkgs/yaak-bin {};
 in {
   # Auto-import modules: a flat foo.nix is used directly, a foo/ dir uses foo/default.nix
@@ -27,7 +26,7 @@ in {
   home.stateVersion = "26.05";
 
   programs.home-manager.enable = true;
-  home.packages = import ./packages.nix {inherit pkgs scrolly siggy cymbal rea jadx-headless-mcp yaak-bin;};
+  home.packages = import ./packages.nix {inherit pkgs scrolly siggy cymbal hadolint yaak-bin;};
 
   # ── Environment ───────────────────────────────────────────────────
   home.sessionVariables = {
