@@ -101,6 +101,9 @@ with pkgs; [
   scrcpy
   android-tools
 
+  # Nintendo Switch (RCM payload injection)
+  fusee-nano
+
   # GUI apps
   obsidian
   chromium

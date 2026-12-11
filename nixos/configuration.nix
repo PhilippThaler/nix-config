@@ -238,6 +238,10 @@
     extraPackages = with pkgs; [intel-vaapi-driver intel-media-driver]; # Kaby Lake (X1 Carbon 5th): iHD for full HEVC decode
   };
   services.udev.packages = [pkgs.brightnessctl];
+  # Nintendo Switch in RCM mode (Tegra APX) — lets ~/bin/switch run without root
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ATTR{idVendor}=="0955", ATTR{idProduct}=="7321", MODE="0660", GROUP="video", TAG+="uaccess"
+  '';
   services.auto-cpufreq = {
     enable = true;
     settings = {

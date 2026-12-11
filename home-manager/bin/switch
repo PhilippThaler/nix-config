@@ -2,6 +2,9 @@
 
 HEKATE_BIN="$HOME/bin/hekate.bin"
 
+command -v fusee-nano >/dev/null \
+    || { echo "ERROR: fusee-nano not on PATH" >&2; exit 1; }
+
 if [ ! -f "$HEKATE_BIN" ]; then
     echo "hekate.bin not found — downloading latest release from GitHub..."
     url=$(curl -fsSL https://api.github.com/repos/CTCaer/hekate/releases/latest \
@@ -22,6 +25,10 @@ while true; do
     if echo "$output" | grep -q "Smashed the stack"; then
         echo "byyye....."
         break
+    fi
+    if echo "$output" | grep -q "Permission denied"; then
+        echo "ERROR: no write access to the Switch USB device (udev rule missing?)" >&2
+        exit 1
     fi
     sleep 1s
 done
