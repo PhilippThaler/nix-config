@@ -1,0 +1,45 @@
+#!/usr/bin/env zsh
+# workvpn [up|down|status] — FortiGate SSL-VPN tunnel; login is SAML in the browser
+set -u
+CONF=$HOME/.config/work/openfortivpn.conf
+UNIT=workvpn
+
+tunnel_up() {ip -o addr show ppp0 2>/dev/null | grep -q 'inet '}
+
+case ${1:-status} in
+  up)
+    if tunnel_up; then
+      print "workvpn: already up"
+      exit 0
+    fi
+    host=$(sed -n 's/^host *= *//p' $CONF)
+    port=$(sed -n 's/^port *= *//p' $CONF)
+    port=${port:-443}
+    sudo systemctl start $UNIT || exit 1
+    print "workvpn: log in via the browser window that just opened"
+    xdg-open "https://$host:$port/remote/saml/start?redirect=1" >/dev/null 2>&1 &
+    for _ in {1..120}; do
+      if tunnel_up; then
+        print "workvpn: up ($(ip -o -4 addr show ppp0 | awk '{print $4}' | cut -d/ -f1))"
+        exit 0
+      fi
+      systemctl is-active --quiet $UNIT || break
+      sleep 1
+    done
+    print -u2 "workvpn: login failed or timed out"
+    journalctl -u $UNIT -n 15 --no-pager
+    sudo systemctl stop $UNIT
+    exit 1
+    ;;
+  down)
+    sudo systemctl stop $UNIT
+    print "workvpn: down"
+    ;;
+  status)
+    systemctl status $UNIT --no-pager
+    ;;
+  *)
+    print "usage: workvpn [up|down|status]"
+    exit 2
+    ;;
+esac

@@ -50,6 +50,8 @@
       "x-scheme-handler/sftp" = "filezilla.desktop";
       "x-scheme-handler/spotify" = "spotify.desktop";
       "x-scheme-handler/nc" = "com.nextcloud.desktopclient.nextcloud.desktop";
+      # callback from the browser for freerdp's AAD (Entra ID) RDP login
+      "x-scheme-handler/ms-appx-web" = "freerdp-aad-handler.desktop";
 
       "application/x-extension-htm" = "librewolf.desktop";
       "application/x-extension-html" = "librewolf.desktop";

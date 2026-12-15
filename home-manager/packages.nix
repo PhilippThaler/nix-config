@@ -123,6 +123,16 @@ with pkgs; [
   seahorse
   xarchiver
 
+  # Work PC (RDP behind FortiGate SSL-VPN; VPN itself is system-level, see nixos/workvpn.nix)
+  remmina
+  # nixpkgs builds freerdp without its AAD auth helper; the xdg one is pure
+  # python and opens the system browser for the Entra ID sign-in.
+  (freerdp.overrideAttrs (o: {
+    cmakeFlags = o.cmakeFlags ++ ["-DWITH_XDG_AAD_AUTH_HELPER=ON"];
+  }))
+  # the aad helper registers a ms-appx-web:// handler for the browser callback
+  desktop-file-utils
+
   (symlinkJoin {
     name = "tome4-x11";
     paths = [tome4];

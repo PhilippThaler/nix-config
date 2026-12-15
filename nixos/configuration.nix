@@ -14,6 +14,7 @@
     ./btrbk.nix
     ./agenix.nix
     ./wireguard.nix
+    ./workvpn.nix
   ];
 
   # ── Boot ──────────────────────────────────────────────────────────

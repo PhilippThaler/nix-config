@@ -1,0 +1,19 @@
+#!/usr/bin/env zsh
+# workrdp [extra xfreerdp args] — RDP to the work PC (Entra ID login), VPN up for the session only
+set -u
+# host + UPN live outside the repo
+[[ -r ~/.config/work/rdp.conf ]] || { print -u2 "workrdp: missing ~/.config/work/rdp.conf (RDP_HOST, RDP_USER)"; exit 1 }
+source ~/.config/work/rdp.conf
+
+started=0
+if ! ip -o addr show ppp0 2>/dev/null | grep -q 'inet '; then
+  workvpn up || exit 1
+  started=1
+fi
+trap '(( started )) && workvpn down' EXIT
+
+# /sec:aad signs in via the browser (needs freerdp built with WITH_XDG_AAD_AUTH_HELPER=ON);
+# chromium renders the Entra page, librewolf leaves it blank.
+BROWSER=chromium xfreerdp /v:$RDP_HOST /u:$RDP_USER /sec:aad \
+  /size:1280x720 +dynamic-resolution /cert:ignore /clipboard \
+  /wm-class:workrdp /t:"Work PC" "$@"
