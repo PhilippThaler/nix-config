@@ -6,29 +6,26 @@
 # - ~/Nextcloud is its own subvolume (home/philipp/Nextcloud) and is therefore
 #   excluded automatically: btrfs snapshots/sends never cross subvolume
 #   boundaries (it is synced to the server by Nextcloud anyway).
-# - Every run reports its own result to the Uptime Kuma push monitor
-#   "btrbk backups (X1C)", so a missed or failed backup alerts from this host.
+# - Every run pushes heartbeat_ok 1 or 0 to the pushgateway on the server
+#   (job/heartbeat, instance btrbk) with a 7-day grace, so a missed or failed
+#   backup alerts from this host.
 {
   config,
   lib,
   pkgs,
   ...
 }: let
-  kumaPushUrl = config.age.secrets.kuma_btrbk_push_url.path;
-
   btrbkRun = pkgs.writeShellApplication {
     name = "btrbk-run";
-    runtimeInputs = [pkgs.bash pkgs.btrbk pkgs.coreutils pkgs.curl pkgs.findutils];
+    runtimeInputs = [pkgs.bash pkgs.btrbk pkgs.coreutils pkgs.curl];
     text = ''
-      outlog=$(mktemp)
-      errlog=$(mktemp)
-      trap 'rm -f "$outlog" "$errlog"' EXIT
-
       push() {
-        curl --silent --show-error --fail --max-time 20 --get \
-          "$(head -n 1 ${lib.escapeShellArg kumaPushUrl})" \
-          --data-urlencode "status=$1" \
-          --data-urlencode "msg=$2" || true
+        # push_time_seconds moves on any POST, so a failed run sends
+        # heartbeat_ok 0 to fire PushJobStale at once.
+        printf 'heartbeat_ok %s\nheartbeat_max_age_seconds 604800\n' "$1" |
+          curl --silent --show-error --fail --max-time 20 \
+            --data-binary @- \
+            'http://10.69.20.50:9091/metrics/job/heartbeat/instance/btrbk' || true
       }
 
       # The timer is overdue while the laptop sleeps and fires on resume, before
@@ -46,21 +43,16 @@
         return 1
       }
 
-      # Progress goes to the journal, and both streams are kept: the "Backup
-      # Summary" that names the sent snapshot is printed on stdout, errors on stderr.
       run_btrbk() {
-        : > "$outlog"
-        : > "$errlog"
         set +e
-        btrbk -c /etc/btrbk/main.conf run 2> "$errlog" | tee "$outlog" >&2
-        status=''${PIPESTATUS[0]}
+        btrbk -c /etc/btrbk/main.conf run
+        status=$?
         set -e
-
-        cat "$errlog" >&2
       }
 
       if ! wait_for_target; then
-        push down "10.69.20.50:22 unreachable after 5min"
+        echo "10.69.20.50:22 unreachable after 5min" >&2
+        push 0
         exit 1
       fi
 
@@ -73,23 +65,9 @@
       fi
 
       if [ "$status" -eq 0 ]; then
-        local_snap=$(find /btrbk_snapshots -maxdepth 1 -name 'home.*' -printf '%f\n' 2>/dev/null | sort -r | head -n 1 || true)
-        # ">>> /path/home.<date>" is a received subvolume (incremental), "*** ..."
-        # a received one (non-incremental): either means this run sent something.
-        sent_line=$(grep -E '^(>>> |[*][*][*] )' "$outlog" 2>/dev/null | tail -n 1 || true)
-
-        if [ -n "$sent_line" ]; then
-          sent_snap=''${sent_line##*/}
-          push up "sent ''${sent_snap:-?} (local ''${local_snap:-unknown})"
-        else
-          # Nothing was received, so nothing was sent. The summary only names a
-          # target subvolume when one was deleted ("--- /mnt/disk5/backup/x1c/home.<date>").
-          target_snap=$(grep -E '^--- ' "$outlog" 2>/dev/null | sed -E 's|^--- ||' | grep -Ev '^/btrbk_snapshots/' | sed -E 's|.*/||' | sort -r | head -n 1 || true)
-          push up "nothing to send (local ''${local_snap:-unknown}, target ''${target_snap:-?})"
-        fi
+        push 1
       else
-        msg=$(head -n 1 "$errlog")
-        push down "''${msg:-btrbk exit $status}"
+        push 0
       fi
 
       exit "$status"
