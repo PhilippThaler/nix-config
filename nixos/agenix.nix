@@ -1,5 +1,5 @@
 {lib, ...}: {
-  age.identityPaths = lib.mkAfter ["/etc/agenix/pq_identity"];
+  age.identityPaths = lib.mkOptionDefault ["/etc/agenix/pq_identity"];
 
   age.secrets = {
     # Dedicated, passphrase-less backup key for pushing snapshots to the server.
