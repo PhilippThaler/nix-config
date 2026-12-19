@@ -1,4 +1,6 @@
-{...}: {
+{lib, ...}: {
+  age.identityPaths = lib.mkOptionDefault ["/etc/agenix/pq_identity"];
+
   age.secrets = {
     # Dedicated, passphrase-less backup key for pushing snapshots to the server.
     # Owned by the `btrbk` service user, since services.btrbk runs the send as it.
