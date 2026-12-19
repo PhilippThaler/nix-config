@@ -15,6 +15,7 @@
     ./agenix.nix
     ./wireguard.nix
     ./workvpn.nix
+    ./remote-builder.nix
   ];
 
   # ── Boot ──────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ let
   recipients = [host user];
 in {
   "btrbk_key.age".publicKeys = recipients;
+  "nix_builder_key.age".publicKeys = recipients;
   "id_ed25519.age".publicKeys = recipients;
   "ansible_key.age".publicKeys = recipients;
   "mail_password.age".publicKeys = recipients;
