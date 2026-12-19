@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Notify once per new closure the server built for this laptop.
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/nix-build-notice"
+state_file="$state_dir/last"
+
+if ! out=$(ssh -o BatchMode=yes -o ConnectTimeout=5 philipp@10.69.20.50 \
+    cat /var/lib/nix-builder/laptop-closure 2>/dev/null); then
+  exit 0
+fi
+
+path=${out%%$'\n'*}
+time=${out#*$'\n'}
+[[ $time == "$out" ]] && time=""
+time=${time%%$'\n'*}
+[[ $path == /nix/store/* ]] || exit 0
+
+current=$(readlink -f /run/current-system)
+[[ $path != "$current" ]] || exit 0
+
+if [[ -f $state_file ]] && [[ $(<"$state_file") == "$path" ]]; then
+  exit 0
+fi
+
+body="$time · run nixupdate to switch"
+if n=$(nix store diff-closures "$current" "$path" 2>/dev/null | wc -l); then
+  body+=$'\n'"$n packages changed"
+fi
+
+if notify-send 'NixOS update ready' "$body"; then
+  mkdir -p "$state_dir"
+  printf '%s\n' "$path" > "$state_file"
+fi
+exit 0
