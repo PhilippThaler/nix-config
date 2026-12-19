@@ -5,7 +5,7 @@ set -euo pipefail
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/nix-build-notice"
 state_file="$state_dir/last"
 
-if ! out=$(ssh -o BatchMode=yes -o ConnectTimeout=5 philipp@10.69.20.50 \
+if ! out=$(ssh -i /run/agenix/nix_builder_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 philipp@10.69.20.50 \
     cat /var/lib/nix-builder/laptop-closure 2>/dev/null); then
   exit 0
 fi

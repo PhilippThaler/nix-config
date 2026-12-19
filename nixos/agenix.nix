@@ -8,6 +8,15 @@
       group = "btrbk";
       mode = "0400";
     };
+    # Dedicated, passphrase-less key for the remote builder (nix-daemon runs
+    # it as root) and the closure notice script. Unrestricted on the server;
+    # btrbk_key is restricted to ssh_filter_btrbk.sh.
+    nix_builder_key = {
+      file = ../secrets/nix_builder_key.age;
+      owner = "philipp";
+      group = "users";
+      mode = "0400";
+    };
     # Personal SSH identity (passphrase = login password, unlocked by pam_gnupg)
     id_ed25519 = {
       file = ../secrets/id_ed25519.age;
