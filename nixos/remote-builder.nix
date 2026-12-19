@@ -1,10 +1,10 @@
 {config, ...}: {
-  # nix-daemon (root) reads philipp's agenix key to reach the server.
+  # passphrase-less key; nix-daemon (root) cannot unlock id_ed25519 in BatchMode
   nix.buildMachines = [
     {
       hostName = "10.69.20.50";
       sshUser = "philipp";
-      sshKey = config.age.secrets.id_ed25519.path;
+      sshKey = config.age.secrets.btrbk_key.path;
       protocol = "ssh-ng";
       system = "x86_64-linux";
       maxJobs = 4;
