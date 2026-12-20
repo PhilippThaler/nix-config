@@ -74,7 +74,7 @@ with pkgs; [
   go
   gopls
   delve
-  jetbrains.goland
+  goland
   python3
   uv
   ansible
