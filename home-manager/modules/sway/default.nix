@@ -41,7 +41,7 @@
 
       output = {
         "*" = {
-          bg = "/home/philipp/Pictures/wallpaper.jpg fill";
+          bg = "${../../../nixos/wallpaper.jpg} fill";
         };
         "eDP-1" = {
           scale = "1.5";

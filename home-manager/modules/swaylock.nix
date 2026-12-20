@@ -12,7 +12,7 @@
       timestr = "%H:%M";
       datestr = "%a %F";
 
-      image = "/home/philipp/Pictures/wallpaper.jpg";
+      image = "${../../nixos/wallpaper.jpg}";
       scaling = "fill";
 
       inside-color = "#303446";
