@@ -6,6 +6,19 @@
 }: {
   nixpkgs.overlays = [
     inputs.nur.overlays.default
+    # libinput 1.33.0 asserts on palm/hover release (kills sway); 1.33.1 fixes it
+    (final: prev: {
+      libinput = prev.libinput.overrideAttrs (old: {
+        version = "1.33.1";
+        src = prev.fetchFromGitLab {
+          domain = "gitlab.freedesktop.org";
+          owner = "libinput";
+          repo = "libinput";
+          tag = "1.33.1";
+          hash = "sha256-LwAxnx+/nnWavsEXnmYxHkxHukm/wvupmS5enK2ShaA=";
+        };
+      });
+    })
   ];
 
   imports = [
@@ -173,13 +186,39 @@
     extraPortals = [pkgs.xdg-desktop-portal-gtk];
   };
 
-  # Login greeter (starts sway)
-  environment.etc."tuigreet/config.toml".source = ./tuigreet.toml;
-  services.greetd = {
+  # ── Login greeter (ReGreet) ───────────────────────────────────────
+  services.displayManager.regreet = {
     enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --cmd sway";
-      user = "greeter";
+    theme = {
+      package = pkgs.catppuccin-gtk.override {
+        variant = "frappe";
+        accents = ["pink"];
+      };
+      name = "catppuccin-frappe-pink-standard";
+    };
+    iconTheme = {
+      name = "Qogir-dark";
+      package = pkgs.qogir-icon-theme;
+    };
+    cursorTheme = {
+      name = "capitaine-cursors";
+      package = pkgs.capitaine-cursors;
+    };
+    font = {
+      package = pkgs.nerd-fonts.inconsolata;
+      name = "Inconsolata Nerd Font";
+      size = 14;
+    };
+    settings = {
+      background = {
+        path = "${./wallpaper.jpg}";
+        fit = "Fill";
+      };
+      GTK.application_prefer_dark_theme = true;
+      widget.clock = {
+        format = "%A, %e %B %Y%n%H:%M";
+        valign = "top";
+      };
     };
   };
 
