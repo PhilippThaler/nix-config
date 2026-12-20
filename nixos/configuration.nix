@@ -215,12 +215,16 @@
         fit = "Fill";
       };
       GTK.application_prefer_dark_theme = true;
+      skip_selection = true;
       widget.clock = {
         format = "%A, %e %B %Y%n%H:%M";
         valign = "top";
       };
     };
   };
+
+  # cage/wlroots reads the keymap from XKB_DEFAULT_*, mirroring sway's xkb settings
+  services.greetd.settings.default_session.command = "${pkgs.coreutils}/bin/env XKB_DEFAULT_LAYOUT=de XKB_DEFAULT_VARIANT=deadgraveacute XKB_DEFAULT_OPTIONS=caps:swapescape ${pkgs.dbus}/bin/dbus-run-session ${lib.getExe pkgs.cage} -s -d -- ${lib.getExe pkgs.regreet}";
 
   # ── Audio (PipeWire) ──────────────────────────────────────────────
   security.rtkit.enable = true;
