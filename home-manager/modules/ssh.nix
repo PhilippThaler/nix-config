@@ -20,6 +20,16 @@
         port = 443;
         user = "git";
       };
+      "git.thaler.fyi" = {
+        identityFile = "/run/agenix/id_ed25519";
+        identitiesOnly = true;
+        user = "git";
+      };
+      "git-ssh.thaler.fyi" = {
+        identityFile = "/run/agenix/id_ed25519";
+        identitiesOnly = true;
+        user = "git";
+      };
     };
   };
 }
