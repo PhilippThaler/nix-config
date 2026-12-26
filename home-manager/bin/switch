@@ -1,33 +1,27 @@
 #!/usr/bin/env bash
 
-HEKATE_BIN="$HOME/bin/hekate.bin"
+HEKATE_BIN="$HOME/.local/share/hekate/hekate.bin"
 
-command -v fusee-nano >/dev/null \
-    || { echo "ERROR: fusee-nano not on PATH" >&2; exit 1; }
+if ! command -v fusee-nano >/dev/null; then
+    echo "ERROR: fusee-nano is not in PATH" >&2
+    exit 1
+fi
 
 if [ ! -f "$HEKATE_BIN" ]; then
-    echo "hekate.bin not found — downloading latest release from GitHub..."
-    url=$(curl -fsSL https://api.github.com/repos/CTCaer/hekate/releases/latest \
-        | grep -oE 'https://[^" ]*hekate_ctcaer_[0-9.]+\.bin' \
-        | head -1)
-    if [ -z "$url" ]; then
-        echo "ERROR: could not find latest hekate download URL" >&2
-        exit 1
-    fi
-    mkdir -p "$(dirname "$HEKATE_BIN")"
-    curl -fL "$url" -o "$HEKATE_BIN" || { echo "ERROR: hekate.bin download failed" >&2; exit 1; }
-    echo "Downloaded hekate to $HEKATE_BIN"
+    echo "ERROR: hekate payload not found at $HEKATE_BIN" >&2
+    exit 1
 fi
 
 while true; do
     output=$(fusee-nano "$HEKATE_BIN" 2>&1)
+    status=$?
     echo "$output"
     if echo "$output" | grep -q "Smashed the stack"; then
         echo "byyye....."
         break
     fi
-    if echo "$output" | grep -q "Permission denied"; then
-        echo "ERROR: no write access to the Switch USB device (udev rule missing?)" >&2
+    if [ "$status" -eq 0 ] || ! echo "$output" | grep -q "No such device"; then
+        echo "ERROR: fusee-nano failed (exit $status)" >&2
         exit 1
     fi
     sleep 1s
