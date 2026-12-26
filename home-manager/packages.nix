@@ -27,7 +27,6 @@ with pkgs; [
   wdisplays
   wtype
   jq
-  mate-polkit
   pipewire
   wireplumber
   kdePackages.kdeconnect-kde # kdeconnect-indicator (sway autostart)
