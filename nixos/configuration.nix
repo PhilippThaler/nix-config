@@ -64,18 +64,11 @@
   # ── Networking ────────────────────────────────────────────────────
   networking.hostName = "nixos";
   networking.networkmanager.enable = true;
-  networking.firewall.allowedTCPPortRanges = [
-    {
-      from = 1714;
-      to = 1764;
-    }
-  ];
-  networking.firewall.allowedUDPPortRanges = [
-    {
-      from = 1714;
-      to = 1764;
-    }
-  ];
+  networking.firewall.extraCommands = ''
+    # KDE Connect, LAN only
+    iptables -w -A nixos-fw -s 10.69.0.0/16 -p tcp --dport 1714:1764 -j nixos-fw-accept
+    iptables -w -A nixos-fw -s 10.69.0.0/16 -p udp --dport 1714:1764 -j nixos-fw-accept
+  '';
 
   # ── Locale / keymap ───────────────────────────────────────────────
   time.timeZone = "Europe/Vienna";
