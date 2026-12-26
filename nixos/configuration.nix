@@ -314,7 +314,6 @@
   services.journald.settings.Journal.SyncIntervalSec = "5s";
   services.gvfs.enable = true;
   services.fwupd.enable = true;
-  services.openssh.enable = true;
   services.gnome.gnome-keyring.enable = true;
   # gcr-ssh-agent competes with gpg-agent-as-ssh-agent for SSH_AUTH_SOCK; disable it.
   services.gnome.gcr-ssh-agent.enable = false;
