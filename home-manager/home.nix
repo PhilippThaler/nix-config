@@ -9,6 +9,7 @@
   cymbal = pkgs.callPackage ../pkgs/cymbal {};
   hadolint = pkgs.callPackage ../pkgs/hadolint {};
   yaak-bin = pkgs.callPackage ../pkgs/yaak-bin {};
+  hekate = pkgs.callPackage ../pkgs/hekate {};
 in {
   # Auto-import modules: a flat foo.nix is used directly, a foo/ dir uses foo/default.nix
   imports = builtins.map (
@@ -114,6 +115,7 @@ in {
   home.file =
     {
       ".p10k.zsh".source = ./dotfiles/p10k.zsh;
+      ".local/share/hekate/hekate.bin".source = "${hekate}/share/hekate/hekate.bin";
       # scrolly waybar module (built from Go source in pkgs/scrolly)
       "bin/scrolly".source = "${scrolly}/bin/scrolly";
       "bin/scrolly".executable = true;
