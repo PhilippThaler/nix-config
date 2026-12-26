@@ -18,7 +18,7 @@
   "${modifier}+n" = "exec --no-startup-id swaync-client -t";
 
   # Apps
-  "${modifier}+F3" = "exec kitty ranger";
+  "${modifier}+F3" = "exec kitty yazi";
   "${modifier}+Ctrl+F3" = "exec pcmanfm";
   "${modifier}+Shift+F3" = "exec pkexec pcmanfm";
 
