@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{osConfig, pkgs, ...}: {
   programs.mbsync.enable = true;
   programs.msmtp.enable = true;
 
@@ -18,11 +18,11 @@
   systemd.user.services.agenix-import-gpg = {
     Unit = {
       Description = "Import mail GPG key from agenix";
-      ConditionPathExists = "/run/agenix/gpg_key";
+      ConditionPathExists = osConfig.age.secrets.gpg_key.path;
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "${pkgs.gnupg}/bin/gpg --batch --import /run/agenix/gpg_key";
+      ExecStart = "${pkgs.gnupg}/bin/gpg --batch --import ${osConfig.age.secrets.gpg_key.path}";
     };
     Install.WantedBy = ["default.target"];
   };
@@ -66,7 +66,7 @@
       address = "philipp@thaler.fyi";
       userName = "philipp@thaler.fyi";
 
-      passwordCommand = "cat /run/agenix/mail_password";
+      passwordCommand = "cat ${osConfig.age.secrets.mail_password.path}";
 
       imap = {
         host = "mail.spacemail.com";
