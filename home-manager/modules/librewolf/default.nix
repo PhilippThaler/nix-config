@@ -26,9 +26,8 @@
   '';
 in {
   home.file = {
-    ".config/librewolf/librewolf/4v0kc0t8.default/chrome/userChrome.css".source = ./userChrome.css;
     # TST config snapshot (exported via TST options); re-import in TST options after profile reset
-    ".config/librewolf/librewolf/4v0kc0t8.default/tst-config.json".source = ./tst-config.json;
+    ".librewolf/default/tst-config.json".source = ./tst-config.json;
     ".librewolf/native-messaging-hosts/firenvim.json".text = builtins.toJSON {
       name = "firenvim";
       description = "Turn your browser into a Neovim GUI.";
@@ -36,15 +35,19 @@ in {
       type = "stdio";
       allowed_extensions = ["firenvim@lacamb.re"];
     };
-    ".config/librewolf/librewolf/4v0kc0t8.default/user.js".text = ''
-      user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
-      # firenvim: Local Network Access blocks the frame's ws://127.0.0.1:port connection
-      user_pref("network.lna.websocket.enabled", false);
-    '';
   };
 
   programs.librewolf = {
     enable = true;
+    profiles.default = {
+      isDefault = true;
+      userChrome = ./userChrome.css;
+      settings = {
+        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+        # firenvim: Local Network Access blocks the frame's ws://127.0.0.1:port connection
+        "network.lna.websocket.enabled" = false;
+      };
+    };
     globalExtensions = with pkgs.nur.repos.rycee.firefox-addons; [
       ublock-origin
       tree-style-tab
