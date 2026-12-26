@@ -127,9 +127,20 @@ with pkgs; [
   remmina
   # nixpkgs builds freerdp without its AAD auth helper; the xdg one is pure
   # python and opens the system browser for the Entra ID sign-in.
-  (freerdp.overrideAttrs (o: {
-    cmakeFlags = o.cmakeFlags ++ ["-DWITH_XDG_AAD_AUTH_HELPER=ON"];
-  }))
+  # 3.34.0 broke AAD (JWK member order -> bad thumbprint); fixed in 3.34.1.
+  (freerdp.overrideAttrs (o:
+    {
+      cmakeFlags = o.cmakeFlags ++ ["-DWITH_XDG_AAD_AUTH_HELPER=ON"];
+    }
+    // lib.optionalAttrs (lib.versionOlder o.version "3.34.1") {
+      version = "3.34.2";
+      src = fetchFromGitHub {
+        owner = "FreeRDP";
+        repo = "FreeRDP";
+        tag = "3.34.2";
+        hash = "sha256-Jf3oKW0cfC4uV1PV/AYKan0kD3n1w55vqQvHE5gk9jE=";
+      };
+    }))
   # the aad helper registers a ms-appx-web:// handler for the browser callback
   desktop-file-utils
 
