@@ -25,7 +25,7 @@
         # deliberately no gateway=: it conflicts with NM's fwmark default-route handling
       };
       ipv6.method = "ignore";
-      "wireguard-peer.XRjxuvnYcJGpnDl8U2nEtu1wQs7hWQ9NEaxi58gGJBY=" = {
+      "wireguard-peer.ilyJDfZSrhkvIG8YYp6vEgBbHMoYDDIUImSx8KoRdFA=" = {
         endpoint = "wireguard.thaler.fyi:51820";
         allowed-ips = "0.0.0.0/0;::/0;";
         preshared-key = "$WG_PRESHARED_KEY";
