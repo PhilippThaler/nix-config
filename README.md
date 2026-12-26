@@ -234,6 +234,38 @@ Passwords come from `pass` — store at `~/.password-store`, entry `email/philip
 (mutt-wizard layout). To sign/encrypt mail, uncomment the `gpg` block in `email.nix`
 and set your key id from `gpg --list-keys`.
 
+## Backups and restore test
+
+`nixos/btrbk.nix` snapshots `home` daily and sends it, with a staged
+`var/lib/btrbk-state` subvolume, to `/mnt/disk5/backup/x1c` on `10.69.20.50`
+(7 days local, 14 daily + 4 weekly on the server). `btrbk-state` holds
+`/var/lib/sbctl`, `/boot` (copied: the ESP is vfat and cannot be snapshotted),
+and LUKS header backups for both containers (`d6cdecef-…` root and `24967593-…`
+swap). `/var/lib/docker` is excluded: a live copy is not crash-consistent and
+too large for the 466 GiB server backup disk (183 GiB free at the time).
+Every run pushes `heartbeat_ok` to the pushgateway (`job/heartbeat`,
+`instance=btrbk`); `btrbk-main` has an `OnFailure` unit that pushes `0`.
+
+Restore test on the laptop (read-only; writes only to `/var/tmp`):
+
+```bash
+SNAP=$(sudo ls -d /btrbk_snapshots/btrbk-state.* | sort | tail -1)
+sudo btrfs restore -v "$SNAP" /var/tmp/restore-test
+sudo diff -r /var/lib/sbctl /var/tmp/restore-test/sbctl
+sudo ls -l /var/tmp/restore-test/boot/EFI/Linux /var/tmp/restore-test/luks
+```
+
+`luks/` must contain two headers. To restore a LUKS header after a disk
+failure (overwrites the header; do not run on a working disk):
+
+```bash
+sudo cryptsetup luksHeaderRestore /dev/disk/by-uuid/<uuid> \
+  --header-backup-file /var/tmp/restore-test/luks/<uuid>.header
+```
+
+And restore `/var/lib/sbctl` and `/boot` from the same snapshot, then run
+`nixos-rebuild switch --flake ~/nix-config#nixos`.
+
 ## What's missing (not ported from the Arch machine)
 
 - **Android Studio, IntelliJ, GoLand** — install manually or add as packages
