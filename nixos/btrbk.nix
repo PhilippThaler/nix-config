@@ -156,9 +156,9 @@ in {
 
   # covers cold boots, where the timer fires before the network is up
   systemd.services."btrbk-main".unitConfig = {
-    Wants = [ "network-online.target" ];
-    After = [ "network-online.target" ];
-    OnFailure = [ "btrbk-main-failed.service" ];
+    Wants = ["network-online.target"];
+    After = ["network-online.target"];
+    OnFailure = ["btrbk-main-failed.service"];
   };
 
   # btrbk does not create snapshot_dir itself

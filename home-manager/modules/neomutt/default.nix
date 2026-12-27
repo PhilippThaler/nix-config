@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   mailto = pkgs.writeShellScriptBin "mailto" (builtins.readFile ./mailto.sh);
 in {
-  imports = [ ./email.nix ];
+  imports = [./email.nix];
 
   home.packages = [
     pkgs.lynx
