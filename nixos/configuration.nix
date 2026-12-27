@@ -113,6 +113,11 @@
     auto-optimise-store = false;
     max-jobs = 1;
     cores = 2;
+    substituters = ["https://nix-cache.thaler.fyi" "https://cache.nixos.org"];
+    trusted-public-keys = [
+      "nix-cache.thaler.fyi-1:M/zZ53+dc/tiJ9nJu1Mj6WxAKqTt4dwTuQFRHSXk/Bk="
+      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+    ];
   };
   nix.optimise.automatic = true;
   nix.gc = {

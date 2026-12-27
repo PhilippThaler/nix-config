@@ -1,0 +1,37 @@
+name: Nix CI
+
+on:
+  push:
+    branches:
+      - "**"
+
+# Serialize every build on the single server checkout, and never cancel a build
+# that is already running.
+concurrency:
+  group: nix-ci
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write the build key and the pinned host key
+        env:
+          NIX_BUILD_SSH_KEY: ${{ secrets.NIX_BUILD_SSH_KEY }}
+        run: |
+          install -d -m 700 "$RUNNER_TEMP/nix-ci"
+          printf '%s\n' "$NIX_BUILD_SSH_KEY" > "$RUNNER_TEMP/nix-ci/key"
+          chmod 600 "$RUNNER_TEMP/nix-ci/key"
+          cat > "$RUNNER_TEMP/nix-ci/known_hosts" <<'HOSTKEY'
+          10.69.20.50 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMRJ28jHYB1rg3WDHWrXY4OgGaq06HJpYT2XCJ8ygpkS
+          HOSTKEY
+
+      - name: Build the commit on the server
+        run: |
+          ssh -i "$RUNNER_TEMP/nix-ci/key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/nix-ci/known_hosts" \
+            -o ConnectTimeout=10 \
+            nix-ci@10.69.20.50 "build $GITHUB_SHA"
