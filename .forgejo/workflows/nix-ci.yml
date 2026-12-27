@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "**"
+  workflow_dispatch:
 
 # Serialize every build on the single server checkout, and never cancel a build
 # that is already running.
