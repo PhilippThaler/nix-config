@@ -1,4 +1,27 @@
-{config, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: let
+  dispatcherScript = pkgs.replaceVars ./wg-autoconnect.sh {
+    nmcli = "${config.networking.networkmanager.package}/bin/nmcli";
+    ip = "${pkgs.iproute2}/bin/ip";
+    grep = "${pkgs.gnugrep}/bin/grep";
+    sleep = "${pkgs.coreutils}/bin/sleep";
+    timeout = "${pkgs.coreutils}/bin/timeout";
+    flock = "${pkgs.util-linux}/bin/flock";
+    rm = "${pkgs.coreutils}/bin/rm";
+    lock = "/run/wg-autoconnect.lock";
+    state = "/run/wg-autoconnect.auto";
+  };
+in {
+  networking.networkmanager.dispatcherScripts = [
+    {
+      type = "basic";
+      source = dispatcherScript;
+    }
+  ];
+
   networking.networkmanager.ensureProfiles = {
     environmentFiles = [config.age.secrets.wg_keys.path];
     profiles.wg = {
