@@ -27,7 +27,7 @@
 in {
   home.file = {
     # TST config snapshot (exported via TST options); re-import in TST options after profile reset
-    ".librewolf/default/tst-config.json".source = ./tst-config.json;
+    ".config/librewolf/librewolf/default/tst-config.json".source = ./tst-config.json;
     ".librewolf/native-messaging-hosts/firenvim.json".text = builtins.toJSON {
       name = "firenvim";
       description = "Turn your browser into a Neovim GUI.";
@@ -39,6 +39,7 @@ in {
 
   programs.librewolf = {
     enable = true;
+    configPath = ".config/librewolf/librewolf";
     profiles.default = {
       isDefault = true;
       userChrome = ./userChrome.css;
