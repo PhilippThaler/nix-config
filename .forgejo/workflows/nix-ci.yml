@@ -15,9 +15,14 @@ concurrency:
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: alpine-ssh
     steps:
+      - name: Install the SSH client
+        shell: sh
+        run: apk add --no-cache openssh-client
+
       - name: Write the build key and the pinned host key
+        shell: sh
         env:
           NIX_BUILD_SSH_KEY: ${{ secrets.NIX_BUILD_SSH_KEY }}
         run: |
@@ -29,6 +34,7 @@ jobs:
           HOSTKEY
 
       - name: Build the commit on the server
+        shell: sh
         run: |
           ssh -i "$RUNNER_TEMP/nix-ci/key" \
             -o IdentitiesOnly=yes \
