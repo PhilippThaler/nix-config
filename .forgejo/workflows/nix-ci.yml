@@ -15,7 +15,10 @@ concurrency:
 jobs:
   build:
     name: Build
-    runs-on: alpine-ssh
+    # The runner has no alpine label; container: runs the job in alpine:3.22.
+    runs-on: ubuntu-latest
+    container:
+      image: alpine:3.22
     steps:
       - name: Install the SSH client
         shell: sh
