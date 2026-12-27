@@ -7,7 +7,6 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/nixupd"
 mkdir -p "$state"
 
 cd "$cfg"
-update-releases
 if ! git pull --ff-only; then
   echo "nixupdate: git pull --ff-only failed in $cfg (local changes or diverged branch); fix it and retry" >&2
   exit 1
