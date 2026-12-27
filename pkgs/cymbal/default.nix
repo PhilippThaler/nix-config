@@ -3,7 +3,8 @@
   stdenv,
   fetchurl,
   autoPatchelfHook,
-}: stdenv.mkDerivation rec {
+}:
+stdenv.mkDerivation rec {
   pname = "cymbal";
   version = "0.19.0";
 

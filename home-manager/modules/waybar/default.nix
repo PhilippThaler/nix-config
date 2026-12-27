@@ -1,7 +1,7 @@
 {lib, ...}: {
   programs.waybar = {
     enable = true;
-    settings = { mainBar = import ./settings.nix; };
+    settings = {mainBar = import ./settings.nix;};
     style = ./style.css;
   };
 
