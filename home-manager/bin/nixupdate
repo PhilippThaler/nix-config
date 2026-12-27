@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update flake inputs, rebuild, and record the timestamp the waybar indicator reads.
+# Pull the latest main, rebuild, and record the timestamp the waybar indicator reads.
 set -euo pipefail
 
 cfg="${NIX_CONFIG:-$HOME/nix-config}"
@@ -8,7 +8,10 @@ mkdir -p "$state"
 
 cd "$cfg"
 update-releases
-nix flake update
+if ! git pull --ff-only; then
+  echo "nixupdate: git pull --ff-only failed in $cfg (local changes or diverged branch); fix it and retry" >&2
+  exit 1
+fi
 nixrebuild
 
 # set -e means a failed rebuild never reaches here, so the icon stays lit
