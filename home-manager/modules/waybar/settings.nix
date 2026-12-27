@@ -149,7 +149,7 @@
 
   "custom/nixupdate" = {
     exec = "~/.config/waybar/scripts/nixupdate.sh";
-    interval = 3600;
+    interval = 1800;
     signal = 8;
     return-type = "json";
     on-click = "~/.config/waybar/scripts/nixupdate-tab.sh";
