@@ -107,7 +107,8 @@ with pkgs; [
   obsidian
   chromium
   spotify
-  mqtt-explorer
+  # mqtt-explorer's mocha test fails on nodejs 26 (yargs ESM); build it with 24
+  (mqtt-explorer.override {nodejs = nodejs_24;})
   tiny-rdm
   dbeaver-bin
   libreoffice-stable
