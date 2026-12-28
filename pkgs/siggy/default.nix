@@ -6,10 +6,10 @@
 }:
 stdenv.mkDerivation {
   pname = "siggy";
-  version = "1.17.1";
+  version = "1.18.0";
   src = fetchurl {
-    url = "https://github.com/johnsideserf/siggy/releases/download/v1.17.1/siggy-v1.17.1-x86_64-unknown-linux-gnu.tar.gz";
-    sha256 = "sha256-umMgzcMYs045y/ruNIS8ntvCAhkpTFSTOv/Ppxd/m3Y=";
+    url = "https://github.com/johnsideserf/siggy/releases/download/v1.18.0/siggy-v1.18.0-x86_64-unknown-linux-gnu.tar.gz";
+    sha256 = "sha256-ZrlBynUmIafuM2qoZS3IOPx+nP3rEKbGWw+1IT570Oc=";
   };
   sourceRoot = ".";
   nativeBuildInputs = [autoPatchelfHook];
