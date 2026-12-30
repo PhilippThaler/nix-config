@@ -91,7 +91,12 @@
 
     initContent = lib.mkMerge [
       (lib.mkOrder 550 ''
-        fpath+=("${pkgs.zsh-completions}/share/zsh/site-functions")
+        fpath+=(
+          "${pkgs.zsh-completions}/share/zsh/site-functions"
+          "${pkgs.bat}/share/zsh/site-functions"
+          "${pkgs.lsd}/share/zsh/site-functions"
+          "${pkgs.gtrash}/share/zsh/site-functions"
+        )
       '')
       (lib.mkOrder 1000 ''
         # Accept autosuggestion with Ctrl+Space
