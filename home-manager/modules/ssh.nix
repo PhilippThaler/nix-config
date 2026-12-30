@@ -43,7 +43,7 @@ in {
   };
 
   home.activation.writeSshPublicKeys = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    $DRY_RUN_CMD install -d -m 0700 "${sshDir}"
+    run install -d -m 0700 "${sshDir}"
     for name in ${builtins.concatStringsSep " " keyNames}; do
       key="/run/agenix/$name"
       pub="${sshDir}/$name.pub"
@@ -51,14 +51,15 @@ in {
         echo "warning: $key not present; skipping $pub" >&2
         continue
       fi
-      if ! derived=$(${pkgs.openssh}/bin/ssh-keygen -y -f "$key" -P ""); then
+      # The public half is not encrypted; -e/-i reads it without the passphrase.
+      if ! derived=$(${pkgs.openssh}/bin/ssh-keygen -e -f "$key" | ${pkgs.openssh}/bin/ssh-keygen -i -f /dev/stdin); then
         echo "warning: could not derive public key from $key" >&2
         continue
       fi
       if [ -f "$pub" ] && [ "$(cat "$pub")" = "$derived" ]; then
         continue
       fi
-      printf '%s\n' "$derived" | $DRY_RUN_CMD install -m 0644 /dev/stdin "$pub"
+      run install -m 0644 /dev/stdin "$pub" <<< "$derived"
     done
   '';
 }
