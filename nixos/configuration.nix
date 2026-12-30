@@ -19,6 +19,15 @@
         };
       });
     })
+    # Cargo 1.100 moved build script output to build/<pkg>/<hash>/out
+    (final: prev: {
+      bat = prev.bat.overrideAttrs (old: {
+        postInstall = prev.lib.replaceStrings ["build/bat-*/out"] ["build/bat/*/out"] old.postInstall;
+      });
+      lsd = prev.lsd.overrideAttrs (old: {
+        postInstall = prev.lib.replaceStrings ["build/lsd-*/out"] ["build/lsd/*/out"] old.postInstall;
+      });
+    })
   ];
 
   imports = [
