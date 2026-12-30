@@ -43,6 +43,27 @@ in {
     profiles.default = {
       isDefault = true;
       userChrome = ./userChrome.css;
+      # LibreWolf's built-in ddg engine is DuckDuckGo No-AI (noai.duckduckgo.com)
+      search = {
+        default = "duckduckgo";
+        force = true;
+        engines.duckduckgo = {
+          name = "DuckDuckGo";
+          urls = [
+            {
+              template = "https://duckduckgo.com/?q={searchTerms}";
+              params = [
+                {
+                  name = "q";
+                  value = "{searchTerms}";
+                }
+              ];
+            }
+          ];
+          icon = "https://duckduckgo.com/favicon.ico";
+          definedAliases = ["duckduckgo" "ddg"];
+        };
+      };
       settings = {
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
         # firenvim: Local Network Access blocks the frame's ws://127.0.0.1:port connection
