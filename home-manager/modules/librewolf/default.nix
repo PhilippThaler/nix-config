@@ -50,15 +50,7 @@ in {
         engines.duckduckgo = {
           name = "DuckDuckGo";
           urls = [
-            {
-              template = "https://duckduckgo.com/?q={searchTerms}";
-              params = [
-                {
-                  name = "q";
-                  value = "{searchTerms}";
-                }
-              ];
-            }
+            {template = "https://duckduckgo.com/?q={searchTerms}";}
           ];
           icon = "https://duckduckgo.com/favicon.ico";
           definedAliases = ["duckduckgo" "ddg"];
